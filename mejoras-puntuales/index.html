@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3Buapp · Mejoras al programa</title>
+<meta name="description" content="Siete mejoras puntuales para 3Buapp: Reportes para corredoras (ya mejorado) y filtros, Panel con tareas, calificaciones recuperables, aprobar desde la web, auditoría legible y recuperar el acceso.">
+<style>
+:root{
+  --font-text:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-mono:'IBM Plex Mono',Consolas,ui-monospace,monospace;
+  --petrol:#0b3f46;--deep:#062b31;--cream:#f5f2eb;--paper:#fffdf8;--ice:#dcebed;
+  --coral:#ef8b70;--coral-deep:#bb5035;--ink:#16383c;--copy:#456165;--muted:#587074;
+  --line:#c4d1cf;--teal:#0e5a63;--amber:#d99a2b;--amber-soft:#f6e8c8;--coral-soft:#fbe6de;
+  --mint:#dcebe3;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#04232a;overflow:hidden;font-family:var(--font-text);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit}
+code{font-family:var(--font-mono);font-size:.88em;background:rgba(11,63,70,.09);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.dark code{background:rgba(255,253,248,.12);color:#fffdf8}
+
+#viewport{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#0b353d,#03181d);overflow:hidden}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center center;box-shadow:0 30px 90px rgba(0,0,0,.45);border-radius:8px;overflow:hidden;background:var(--paper)}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:30px 60px 22px;background:var(--paper);color:var(--ink);overflow:hidden}
+.slide.active{display:flex;animation:fadeIn .45s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.slide.active{display:flex}
+.slide.active .body{animation:rise .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.slide.ice{background:radial-gradient(900px 480px at 92% -8%,rgba(11,63,70,.11),transparent 62%),linear-gradient(160deg,#eef5f2,#fffdf8 62%)}
+.slide.warm{background:radial-gradient(900px 520px at 100% 0%,rgba(239,139,112,.16),transparent 60%),var(--paper)}
+.slide.dark{background:radial-gradient(900px 560px at 92% -12%,rgba(239,139,112,.20),transparent 62%),linear-gradient(150deg,var(--petrol),var(--deep));color:var(--paper)}
+
+.top{display:flex;justify-content:space-between;align-items:center;height:28px;flex:none}
+.wordmark{display:flex;align-items:center;gap:9px;font-weight:600;font-size:19px;letter-spacing:-.02em;color:var(--ink)}
+.dark .wordmark{color:#fffdf8}
+.iso{width:23px;height:23px;color:var(--petrol);flex:none}
+.dark .iso{color:var(--coral)}
+.frame-index{display:flex;align-items:center;gap:18px;font:500 11.5px var(--font-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.frame-index b{color:var(--ink);font-weight:600}
+.dark .frame-index{color:#9fc0be}
+.dark .frame-index b{color:#fffdf8}
+
+.body{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:14px}
+.kicker{margin:0 0 8px;font:600 12.5px var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--coral-deep)}
+.dark .kicker{color:var(--coral)}
+h2{margin:0;font-size:46px;line-height:1.05;letter-spacing:-.035em;font-weight:600;color:var(--ink)}
+.dark h2{color:#fffdf8}
+
+.lead{margin:8px 0 0;font-size:19.5px;line-height:1.42;color:var(--copy);max-width:1040px}
+.dark .lead{color:#cfe0de}
+.note-line{margin:14px 0 0;padding:9px 0 9px 16px;border-left:3px solid var(--teal);font-size:16.5px;line-height:1.4;color:var(--copy)}
+.dark .note-line{border-color:var(--coral);color:#cfe0de}
+.note-line b{color:var(--ink)}
+.dark .note-line b{color:#fffdf8}
+
+.foot{display:flex;justify-content:space-between;align-items:center;flex:none;margin-top:auto;padding-top:11px;border-top:1px solid var(--line);font:500 10.5px var(--font-mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+.dark .foot{border-color:rgba(255,255,255,.16);color:#8fb2b0}
+
+/* portada */
+.cover-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:46px;align-items:center;padding-top:2px}
+.cover h1{margin:12px 0 0;font-size:70px;line-height:.99;letter-spacing:-.045em;font-weight:600;color:#fffdf8}
+.cover h1 em{font-style:normal;color:var(--coral)}
+.cover .lead{font-size:21px;margin-top:20px;max-width:600px;color:#d5e4e2}
+.pill-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+.pill{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 13px;font-size:12.5px;letter-spacing:.04em;color:#dcebed}
+.presenters{display:flex;gap:26px;margin-top:24px;font-size:13.5px;line-height:1.4;color:#bcd4d2}
+.presenters b{display:block;margin-bottom:1px;font-size:15px;font-weight:600;color:#fffdf8}
+.cover-visual{display:flex;flex-direction:column;gap:11px}
+.prio-float{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;background:rgba(255,253,248,.07);border:1px solid rgba(255,255,255,.15)}
+.prio-float .pnum{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--coral);color:#2b130b;font:600 13px var(--font-mono)}
+.prio-float b{display:block;font-size:16.5px;line-height:1.2;font-weight:600;color:#fffdf8}
+.prio-float span{display:block;margin-top:2px;font-size:13px;line-height:1.3;color:#bcd4d2}
+.cover-note{text-align:right;padding:2px 4px 0;font:500 11px var(--font-mono);letter-spacing:.06em;line-height:1.6;text-transform:uppercase;color:#7fa5a3}
+
+/* mapa */
+.map-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:16px;margin-top:16px}
+.map-col{display:flex;flex-direction:column;gap:8px;padding:14px 16px 14px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.map-col.second{border-top:5px solid var(--coral);padding-top:10px}
+.map-col.first{border-top:5px solid var(--teal)}
+.map-head{display:flex;align-items:baseline;gap:9px;margin-bottom:1px}
+.map-head h3{margin:0;font-size:17px;line-height:1.1;letter-spacing:-.015em;font-weight:600}
+.map-head span{font:600 10px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.map-item{display:flex;align-items:flex-start;gap:10px;padding:7px 10px;border-radius:11px;background:rgba(220,235,237,.42)}
+.map-item.go{background:var(--coral-soft)}
+.map-item.done{background:var(--mint)}
+.map-item .n{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--petrol);color:#fffdf8;font:600 10px var(--font-mono);margin-top:1px}
+.map-item.go .n{background:var(--coral-deep)}
+.map-item.done .n{background:#0d5a4e}
+.map-item b{display:block;font-size:14.5px;line-height:1.2;font-weight:600;color:var(--ink)}
+.map-item span{display:block;margin-top:1px;font-size:12.8px;line-height:1.3;color:var(--muted)}
+.map-item .tag{margin-left:auto;flex:none;align-self:center;padding:3px 7px;border-radius:999px;background:var(--coral-deep);color:#fffdf8;font:600 8.5px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.map-item .tag.ok{background:#0d5a4e}
+#mapa .note-line{margin-top:12px;padding:7px 0 7px 14px;font-size:15px}
+
+/* punto: cabecera y tarjetas */
+.meta-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+.meta-row .kicker{margin:0}
+.badge{flex:none;padding:4px 10px;border-radius:999px;font:600 10px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.badge.go{background:var(--coral-soft);color:var(--coral-deep);border:1px solid rgba(187,80,53,.25)}
+.badge.next{background:var(--ice);color:var(--teal);border:1px solid rgba(14,90,99,.18)}
+.badge.done{background:var(--mint);color:#0d5a4e;border:1px solid rgba(14,90,99,.18)}
+.pthree{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:12px;margin-top:12px;flex:1;min-height:0}
+.pbox{display:flex;flex-direction:column;gap:8px;padding:12px 15px 12px;border-radius:16px;background:var(--paper);border:1px solid var(--line);min-height:0}
+.pbox.now{border-top:4px solid var(--teal)}
+.pbox.why{border-top:4px solid var(--coral)}
+.pbox p{margin:0;font-size:14.8px;line-height:1.45;color:var(--copy)}
+.pbox.now p{color:var(--ink)}
+.plabel{margin:0;font:600 10px var(--font-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--teal)}
+.pbox.why .plabel{color:var(--coral-deep)}
+.pbox.todo{background:radial-gradient(480px 260px at 100% 0%,rgba(239,139,112,.2),transparent 65%),linear-gradient(150deg,var(--petrol),var(--deep));border-color:transparent;color:#fffdf8}
+.pbox.todo .plabel{color:var(--coral)}
+.pbox.todo .checklist{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pbox.todo .checklist li{position:relative;padding-left:19px;font-size:14.5px;line-height:1.42;color:#e2eeec}
+.pbox.todo .checklist li::before{content:"✓";position:absolute;left:0;top:0;color:var(--coral);font-weight:600;font-size:13px}
+.pbox.todo .checklist li b{color:#fffdf8;font-weight:600}
+.pbox.todo .checklist.tight{gap:7px}
+#reportes-hecho .checklist.tight li{font-size:11.5px;line-height:1.25}
+.pbox.todo .checklist.tight li{font-size:12.5px;line-height:1.3}
+.pbox.todo code{background:rgba(255,253,248,.12);color:#fffdf8}
+.paccept{display:flex;align-items:center;gap:13px;flex:none;margin-top:10px;padding:9px 14px;border-radius:14px;background:var(--ice);border:1px solid rgba(14,90,99,.16)}
+.paccept b{flex:none;font:600 10px var(--font-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--teal)}
+.paccept span{font-size:14.6px;line-height:1.38;color:var(--ink)}
+.paccept.done{background:var(--mint);border-color:rgba(14,90,99,.16)}
+.paccept.done b{color:#0d5a4e}
+.file-chips{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.file-chip{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,253,248,.09);border:1px solid rgba(255,253,248,.16);font:500 12px var(--font-mono);color:#fffdf8;white-space:nowrap}
+.file-chip s{text-decoration-color:rgba(239,139,112,.85);color:#b9d0ce}
+.file-chip i{font-style:normal;color:var(--coral);margin-left:auto}
+.scope-mock{display:flex;flex-direction:column;gap:4px;margin-top:5px;padding:10px 12px;border-radius:11px;background:rgba(255,253,248,.09);border:1px solid rgba(255,253,248,.16)}
+.scope-mock small{font:600 8.5px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--coral)}
+.scope-mock span{font-size:12.6px;line-height:1.34;color:#e2eeec}
+.scope-mock span b{color:#fffdf8;font-weight:600}
+.flag-mock{display:flex;flex-direction:column;gap:5px;margin-top:5px;padding:9px 11px;border-radius:11px;background:rgba(255,253,248,.09);border:1px solid rgba(255,253,248,.16)}
+.flag-row{display:flex;align-items:center;gap:8px;font-size:12.4px;line-height:1.3;color:#e2eeec}
+.flag-row i{flex:none;font-style:normal;width:14px;text-align:center;color:var(--coral);font-weight:700}
+.flag-row b{color:#fffdf8;font-weight:600}
+.flag-row code{font-size:.9em}
+.pbox .mini-example{font-size:13px;line-height:1.4;color:var(--muted);padding:8px 10px;border-radius:10px;background:rgba(11,63,70,.05)}
+.pbox .mini-example b{color:var(--ink)}
+/* reparto: texto a la izquierda, captura completa a la derecha */
+.psplit{display:grid;grid-template-columns:0.95fr 1.05fr;gap:14px;flex:1;min-height:0;margin-top:12px}
+.pstack{display:flex;flex-direction:column;gap:7px;min-height:0;justify-content:space-between}
+.pstack .pbox{flex:none;padding:7px 11px;gap:4px}
+.pstack .pbox p{font-size:12.1px;line-height:1.35}
+.pstack .plabel{font-size:9.5px;letter-spacing:.11em}
+.pstack .mini-example{font-size:11px;line-height:1.28;padding:4px 7px}
+.pstack .checklist{gap:5px;margin-top:1px}
+.pstack .checklist li{font-size:11.4px;line-height:1.3;padding-left:16px}
+.pstack .pbox.todo .checklist li{font-size:11.4px;line-height:1.3}
+.pstack .pbox.todo .checklist.tight li{font-size:11px;line-height:1.27}
+.shotcol{display:flex;flex-direction:column;min-height:0;margin:0;padding:0}
+.shotwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.shotwrap img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff;display:block}
+.shotcol figcaption{flex:none;margin-top:5px;text-align:center;font:500 9.5px var(--font-mono);letter-spacing:.04em;color:var(--muted)}
+.dark .shotcol figcaption{color:#9fc0be}
+.pbox.todo .mini-example{background:rgba(255,253,248,.09);border:1px solid rgba(255,253,248,.16);color:#b9d0ce}
+.pbox.todo .mini-example b{color:#fffdf8}
+
+/* cierre */
+.tiers{display:grid;grid-template-columns:1fr 1.06fr 1.16fr;gap:14px;margin-top:18px}
+.tier{display:flex;flex-direction:column;gap:9px;min-height:330px;padding:17px 17px 15px;border-radius:16px;background:rgba(255,253,248,.06);border:1px solid rgba(255,255,255,.14)}
+.tier.go{border-color:rgba(239,139,112,.55);background:rgba(239,139,112,.1)}
+.tier.done{border-color:rgba(155,216,211,.45);background:rgba(155,216,211,.07)}
+.tier header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tier .nivel{font:600 11px var(--font-mono);letter-spacing:.15em;text-transform:uppercase}
+.tier.go .nivel{color:var(--coral)}
+.tier.next .nivel{color:#9bd8d3}
+.tier.done .nivel{color:#b9e6df}
+.tier .when{font:500 10px var(--font-mono);letter-spacing:.07em;text-transform:uppercase;color:#bcd4d2}
+.tier h3{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.025em;font-weight:600;color:#fffdf8}
+.tier ul{margin:3px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.tier li{position:relative;padding-left:16px;font-size:14.3px;line-height:1.4;color:#d7e6e4}
+.tier li::before{content:"";position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.tier.go li::before{background:var(--coral)}
+.tier.next li::before{background:#9bd8d3}
+.tier.done li::before{background:#b9e6df}
+.tier li b{color:#fffdf8;font-weight:600}
+.tier .effort{margin-top:auto;padding-top:6px;font:500 10px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#9fc0be}
+.closing{display:flex;justify-content:space-between;align-items:center;gap:26px;margin-top:14px;padding:13px 19px;border-radius:16px;background:rgba(255,253,248,.07);border:1px solid rgba(239,139,112,.45)}
+.closing p{margin:0;max-width:760px;font-size:15.6px;line-height:1.44;color:#fffdf8}
+.closing .mini{color:var(--coral);margin-bottom:3px}
+.thanks{flex:none;text-align:right;font-size:23px;font-weight:600;line-height:1.12;color:#fffdf8;white-space:nowrap}
+.thanks span{font-size:17px;font-weight:500;color:var(--coral)}
+.mini{margin:0 0 5px;font:600 10.5px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* HUD */
+#hud{position:fixed;right:16px;bottom:14px;z-index:30;display:flex;align-items:center;gap:2px;padding:5px 7px;border-radius:999px;background:rgba(6,43,49,.84);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px);color:#fffdf8;font:500 11.5px var(--font-mono);opacity:.82;transition:opacity .2s}
+#hud:hover,#hud:focus-within{opacity:1}
+#hud button,#hud a{appearance:none;border:0;background:transparent;color:#fffdf8;text-decoration:none;font:inherit;padding:5px 9px;border-radius:999px;cursor:pointer}
+#hud button:hover,#hud a:hover{background:rgba(255,255,255,.14)}
+#hud #prev,#hud #next{font-size:16px;line-height:1;padding:4px 9px}
+#hud #counter{padding:0 5px;color:#cfe0de}
+#hud .sep{width:1px;height:15px;margin:0 4px;background:rgba(255,255,255,.2)}
+#progress{position:fixed;left:0;top:0;z-index:40;width:0;height:3px;background:var(--coral);transition:width .25s ease}
+.capture #hud,.capture #progress{display:none}
+.capture .body,.capture .slide{animation:none!important}
+@media (prefers-reduced-motion:reduce){.slide.active .body{animation:none}#progress{transition:none}}
+
+/* impresión a PDF */
+@media print{
+  @page{size:13.333in 7.5in;margin:0}
+  html,body{height:auto;overflow:visible;background:#fff}
+  #hud,#progress{display:none!important}
+  #viewport{position:static;display:block;background:none;overflow:visible}
+  #stage{position:static;width:1280px;height:auto;transform:none!important;box-shadow:none;border-radius:0;overflow:visible}
+  .slide{position:relative;display:flex!important;width:1280px;height:720px;padding:30px 60px 22px;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  .slide{animation:none!important}
+  .slide .body{animation:none!important;opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<div id="viewport">
+<main id="stage">
+
+<section class="slide dark cover active" id="portada" aria-labelledby="t-portada">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Mejoras al programa</span><b>01 / 10</b></div>
+  </header>
+  <div class="body cover-grid">
+    <div class="cover-left">
+      <p class="kicker">Propuestas de mejora · Diciembre 2026</p>
+      <h1 id="t-portada">Siete mejoras para<br> <em>3Buapp.</em></h1>
+      <p class="lead">Mejoras puntuales al programa: más útiles en el uso diario y más trazables. Para cada una, qué cambia, por qué importa y cómo la implementamos.</p>
+      <div class="pill-row"><span class="pill">7 mejoras</span><span class="pill">10 minutos · 2 expositores</span><span class="pill">Diego y Ale</span></div>
+      <div class="presenters">
+        <div><b>Diego</b>Apertura, mapa y Reportes para corredoras</div>
+        <div><b>Ale</b>Filtros, Panel, papelera, aprobar web, auditoría, acceso y cierre</div>
+      </div>
+    </div>
+    <div class="cover-visual" aria-hidden="true">
+      <div class="prio-float"><span class="pnum">01</span><div><b>Reportes para corredoras</b><span>Ya mejorado: resumen, por corredora, registro, errores y CSV</span></div></div>
+      <div class="prio-float"><span class="pnum">02</span><div><b>Filtros mínimos en Reportes</b><span>Corredora, estado y fechas en pantalla y CSV</span></div></div>
+      <div class="prio-float"><span class="pnum">03</span><div><b>Panel que dice qué hacer</b><span>Pendientes por aprobar y avisos por rol</span></div></div>
+      <p class="cover-note">Empezar por 02 · 03 · 07<br>y después el resto</p>
+    </div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+<section class="slide ice" id="mapa" aria-labelledby="t-mapa">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Mapa de mejoras</span><b>02 / 10</b></div>
+  </header>
+  <div class="body">
+    <p class="kicker">Mapa de mejoras</p>
+    <h2 id="t-mapa">Siete mejoras, un bloque.</h2>
+    <p class="lead">Operación diaria: lo que se usa todos los días. Confianza y seguridad: lo que evita errores, pérdidas y atajos.</p>
+    <div class="map-grid">
+      <div class="map-col first">
+        <div class="map-head"><h3>Operación diaria</h3><span>5 puntos · usar mejor el programa</span></div>
+        <div class="map-item done"><span class="n">01</span><div><b>Reportes para corredoras</b><span>Lo que ya mejoramos: resumen, por corredora, registro, errores y CSV</span></div><span class="tag ok">Ya está</span></div>
+        <div class="map-item go"><span class="n">02</span><div><b>Filtros mínimos en Reportes</b><span>Corredora (supervisor/admin), estado y fechas en pantalla y CSV</span></div><span class="tag">Empezar</span></div>
+        <div class="map-item go"><span class="n">03</span><div><b>Panel que dice qué hacer</b><span>Pendientes por aprobar y avisos de tus cargas, con enlace directo</span></div><span class="tag">Empezar</span></div>
+        <div class="map-item"><span class="n">04</span><div><b>Calificaciones recuperables</b><span>Papelera con motivo y restauración en un clic</span></div></div>
+        <div class="map-item"><span class="n">05</span><div><b>Aprobar cargas desde la web</b><span>El supervisor aprueba sin instalar la app de escritorio</span></div></div>
+      </div>
+      <div class="map-col second">
+        <div class="map-head"><h3>Confianza y seguridad</h3><span>2 puntos · cuidar el dato y el acceso</span></div>
+        <div class="map-item"><span class="n">06</span><div><b>Auditoría legible por carga</b><span>Agrupada, con nombre del actor, motivo y filtros útiles</span></div></div>
+        <div class="map-item"><span class="n">07</span><div><b>Recuperar el acceso sin soporte</b><span>Clave inicial aleatoria y «Olvidé mi contraseña» por correo</span></div></div>
+      </div>
+    </div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+
+<section class="slide warm" id="reportes-hecho" aria-labelledby="t-reportes-hecho">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Punto 01 · Reportes para corredoras</span><b>03 / 10</b></div>
+  </header>
+  <div class="body">
+    <div class="meta-row"><p class="kicker">Punto 01 · Operación diaria</p><span class="badge done">Ya implementado · verificado con 11 cuentas</span></div>
+    <h2 id="t-reportes-hecho">Reportes para corredoras: lo que ya mejoramos.</h2>
+    <p class="lead">Dejó de ser un resumen plano: ahora cuenta qué pasó con cada carga, de qué corredora es y qué filas fallaron.</p>
+    <div class="psplit"><div class="pstack">
+      <div class="pbox now">
+        <p class="plabel">En qué estaba</p>
+        <p>Solo mostraba cinco cifras generales y dos descargas. No decía de qué corredora era cada carga, qué fila había fallado ni por qué se rechazó: para revisar un archivo con error había que descargar el CSV y cruzar a mano.</p>
+        <p class="mini-example"><b>Hoy ya no:</b> cada corredora ve su avance y sus errores sin pedirle nada a nadie.</p>
+      </div>
+      <div class="pbox why">
+        <p class="plabel">Por qué importa</p>
+        <p>La corredora necesita ver sus cargas, sus errores por fila y cuánto lleva aprobado; el supervisor necesita comparar corredoras y entrar directo a la fila que falló. Lo que no se ve, no se corrige.</p>
+        <p class="mini-example"><b>En la práctica:</b> cada error tiene fila, motivo y dueña.</p>
+      </div>
+      <div class="pbox todo">
+        <p class="plabel">Qué ya mejoramos</p>
+        <ul class="checklist tight">
+          <li><b>Resumen con tasa de error</b> y tabla <b>Por corredora</b>: RUT, aprobadas, rechazadas, pendientes, filas válidas y con error.</li>
+          <li><b>Registro de cargas</b>: folio, corredora + RUT, archivo, tipo, fecha, estado y motivo de rechazo.</li>
+          <li><b>Errores por fila</b> agrupados por carga, con ancla directa <code>#errores-&lt;id&gt;</code>.</li>
+          <li>Desde <b>Cargas</b>, «Ver filas con error (N)» salta a la carga exacta en Reportes.</li>
+          <li><b>CSV ampliados</b>: <code>cargas.csv</code>, nuevo <code>errores.csv</code> y <code>calificaciones.csv</code> con columna Corredora.</li>
+        </ul>
+      </div>
+    </div><figure class="shotcol"><div class="shotwrap"><img src="capturas/03-reportes-top.png" alt="Reportes reales: tabla Por corredora con RUT, cargas aprobadas, rechazadas, pendientes y filas con error"></div><figcaption>Pantalla real · Reportes → «Por corredora»: aprobadas, rechazadas, pendientes y filas con error por corredora</figcaption></figure></div>
+    <div class="paccept done"><b>Verificado</b><span>11 cuentas probadas: Andes ve 5 cargas y 13 errores; Pacífico 3 y 1; Austral 4 y 2. Supervisor y admin ven las 3 corredoras: 12 cargas y 16 errores.</span></div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+
+<section class="slide" id="filtros" aria-labelledby="t-filtros">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Punto 02 · Filtros en Reportes</span><b>04 / 10</b></div>
+  </header>
+  <div class="body">
+    <div class="meta-row"><p class="kicker">Punto 02 · Operación diaria</p><span class="badge go">Empezar por aquí · esfuerzo bajo-medio</span></div>
+    <h2 id="t-filtros">Filtros mínimos en Reportes.</h2>
+    <p class="lead">Corredora, estado y rango de fechas: el mismo filtro para la pantalla, el resumen y los CSV.</p>
+    <div class="psplit"><div class="pstack">
+      <div class="pbox now">
+        <p class="plabel">En qué estaba</p>
+        <p>El registro de cargas y errores ya muestra todo lo que el rol permite ver, pero sin filtros. En la vista global entran las 3 corredoras y todas las cargas: con más volumen, la tabla, los totales y los errores por fila dejan de ser legibles.</p>
+        <p class="mini-example"><b>Hoy:</b> para revisar una corredora o un mes hay que recorrer la tabla completa y sumar a ojo.</p>
+      </div>
+      <div class="pbox why">
+        <p class="plabel">Por qué importa</p>
+        <p>Un supervisor necesita responder «cómo viene Andes este mes» sin exportar todo. Y una descarga trae todas las corredoras aunque solo se necesite una.</p>
+        <p class="mini-example"><b>Riesgo:</b> totales correctos, pero de un conjunto que no era el que se quería mirar.</p>
+      </div>
+      <div class="pbox todo">
+        <p class="plabel">Cómo lo mejoraremos</p>
+        <ul class="checklist">
+          <li>Selectores de <b>corredora</b> (solo supervisor/admin), <b>estado</b> y <b>desde / hasta</b>.</li>
+          <li>El mismo filtro alimenta resumen, «Por corredora», registro, errores y los tres CSV.</li>
+          <li>Filtros en la URL (<code>?corredora=…&amp;estado=…&amp;desde=…</code>) para refrescar o compartir.</li>
+          <li>RLS sigue mandando: la corredora nunca puede pedir otra corredora.</li>
+        </ul>
+      </div>
+    </div><figure class="shotcol"><div class="shotwrap"><img src="capturas/04-reportes-registro.png" alt="Registro de cargas real, sin filtros: la tabla crece con todas las corredoras"></div><figcaption>Pantalla real · Registro de cargas sin filtros: todas las corredoras y fechas en una sola tabla</figcaption></figure></div>
+    <div class="paccept"><b>Criterio de aceptación</b><span>Elegir una corredora y un estado deja en pantalla y en CSV exactamente esas filas; los totales del resumen coinciden con lo listado.</span></div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+
+<section class="slide ice" id="panel" aria-labelledby="t-panel">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Punto 03 · Panel con tareas y avisos</span><b>05 / 10</b></div>
+  </header>
+  <div class="body">
+    <div class="meta-row"><p class="kicker">Punto 03 · Operación diaria</p><span class="badge go">Empezar por aquí · esfuerzo bajo-medio</span></div>
+    <h2 id="t-panel">Panel que dice qué hacer.</h2>
+    <p class="lead">Al entrar, cada rol ve su siguiente tarea y los avisos de lo que pasó con sus cargas.</p>
+    <div class="psplit"><div class="pstack">
+      <div class="pbox now">
+        <p class="plabel">En qué estaba</p>
+        <p>El Panel muestra el flujo completo, un contador de pendientes y las últimas cargas, pero no cuáles están pendientes ni por qué se rechazó una carga: para eso hay que entrar a Cargas o a Reportes.</p>
+        <p class="mini-example"><b>Hoy:</b> el contador dice cuántas hay; no dice cuáles ni qué hacer.</p>
+      </div>
+      <div class="pbox why">
+        <p class="plabel">Por qué importa</p>
+        <p>Una carga pendiente puede quedar olvidada y una corredora puede no enterarse de que su archivo fue rechazado. Sin un aviso con el motivo, el rechazo se descubre tarde y el trabajo se atrasa.</p>
+        <p class="mini-example"><b>Lo que gana:</b> cada rol entra y sabe qué hacer.</p>
+      </div>
+      <div class="pbox todo">
+        <p class="plabel">Cómo lo mejoraremos</p>
+        <ul class="checklist">
+          <li><b>Supervisor:</b> tarjeta «Pendientes por aprobar» con enlace directo a cada carga; <b>admin:</b> solicitudes de ingreso pendientes.</li>
+          <li><b>Corredora:</b> avisos de cargas aprobadas o rechazadas, con el motivo, y sus últimas cargas con error.</li>
+          <li>Cada ítem enlaza a la carga o a <code>/reportes#errores-&lt;id&gt;</code>.</li>
+          <li>Si no hay nada pendiente, la tarjeta no se muestra.</li>
+        </ul>
+      </div>
+    </div><figure class="shotcol"><div class="shotwrap"><img src="capturas/05-panel.png" alt="Panel real: flujo en cuatro pasos y últimas cargas, sin tareas ni avisos"></div><figcaption>Pantalla real · Panel actual: flujo en cuatro pasos y últimas cargas, sin pendientes por aprobar ni avisos por rol</figcaption></figure></div>
+    <div class="paccept"><b>Criterio de aceptación</b><span>Cada rol ve en el Panel su siguiente acción con un solo clic; un rechazo se entiende sin abrir otra pantalla.</span></div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+
+<section class="slide" id="papelera" aria-labelledby="t-papelera">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Punto 04 · Calificaciones recuperables</span><b>06 / 10</b></div>
+  </header>
+  <div class="body">
+    <div class="meta-row"><p class="kicker">Punto 04 · Operación diaria</p><span class="badge next">Siguiente · esfuerzo medio</span></div>
+    <h2 id="t-papelera">Calificaciones que se pueden recuperar.</h2>
+    <p class="lead">Eliminar deja de ser definitivo: papelera con motivo y restauración en un clic.</p>
+    <div class="psplit"><div class="pstack">
+      <div class="pbox now">
+        <p class="plabel">En qué estaba</p>
+        <p>Hoy, eliminar una calificación borra el registro físicamente con <code>eliminar_calificacion</code>. La auditoría guarda el antes y el después, pero recuperarla exige intervenir la base a mano.</p>
+        <p class="mini-example"><b>Hoy:</b> un error de borrado es irreversible desde la app.</p>
+      </div>
+      <div class="pbox why">
+        <p class="plabel">Por qué importa</p>
+        <p>Un dato tributario no debería perderse por un clic equivocado. La trazabilidad ya existe; falta que el programa permita revertir el borrado sin depender de soporte técnico.</p>
+        <p class="mini-example"><b>Lo que gana:</b> se puede deshacer sin tocar la base.</p>
+      </div>
+      <div class="pbox todo">
+        <p class="plabel">Cómo lo mejoraremos</p>
+        <ul class="checklist">
+          <li><b>Eliminación lógica</b>: la calificación se marca como eliminada con <b>motivo</b>, quién y cuándo.</li>
+          <li><b>Papelera</b> para supervisor y admin, con filtros por corredora, ejercicio y fecha.</li>
+          <li>Botón <b>Restaurar</b> que devuelve la calificación a la grilla vigente.</li>
+          <li>Eliminar y restaurar quedan registrados en la <b>auditoría</b>.</li>
+        </ul>
+      </div>
+    </div><figure class="shotcol"><div class="shotwrap"><img src="capturas/06-calificaciones.png" alt="Calificaciones vigentes reales: la grilla donde se elimina una calificación"></div><figcaption>Pantalla real · Grilla de calificaciones vigentes: hoy, eliminar es definitivo</figcaption></figure></div>
+    <div class="paccept"><b>Criterio de aceptación</b><span>Eliminar una calificación y restaurarla la devuelve idéntica a la vista; ambos movimientos aparecen en la auditoría con su motivo.</span></div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+
+<section class="slide warm" id="aprobar-web" aria-labelledby="t-aprobar-web">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Punto 05 · Aprobar desde la web</span><b>07 / 10</b></div>
+  </header>
+  <div class="body">
+    <div class="meta-row"><p class="kicker">Punto 05 · Operación diaria</p><span class="badge next">Siguiente · esfuerzo medio</span></div>
+    <h2 id="t-aprobar-web">Aprobar cargas desde la web.</h2>
+    <p class="lead">El supervisor aprueba o rechaza sin instalar la app de escritorio.</p>
+    <div class="psplit"><div class="pstack">
+      <div class="pbox now">
+        <p class="plabel">En qué estaba</p>
+        <p>La web ya permite consultar calificaciones, subir cargas y ver Reportes; pero aprobar o rechazar solo se hace en la app de escritorio (Windows). Si el supervisor no la tiene instalada, no puede cerrar el circuito.</p>
+        <p class="mini-example"><b>Hoy:</b> aprobar depende de instalar la app.</p>
+      </div>
+      <div class="pbox why">
+        <p class="plabel">Por qué importa</p>
+        <p>El circuito se frena cuando la persona que aprueba no está en su equipo con la app. Con la aprobación en la web se trabaja desde cualquier navegador, con la misma sesión y las mismas reglas de la base.</p>
+        <p class="mini-example"><b>Lo que gana:</b> el mismo circuito, sin instalar nada.</p>
+      </div>
+      <div class="pbox todo">
+        <p class="plabel">Cómo lo mejoraremos</p>
+        <ul class="checklist">
+          <li>Bandeja <b>«Pendientes por aprobar»</b> en la web, con filas válidas y errores de cada carga.</li>
+          <li><b>Aprobar</b> (con motivo si hay errores) o <b>rechazar</b> (motivo obligatorio) desde el navegador.</li>
+          <li>Se conservan las reglas de la base: <b>cuatro ojos</b>, RLS, doble factor y auditoría.</li>
+          <li>La app de escritorio sigue funcionando igual y ve el mismo resultado.</li>
+        </ul>
+      </div>
+    </div><figure class="shotcol"><div class="shotwrap"><img src="capturas/07-cargas.png" alt="Cargas masivas reales en la web: consulta y subida, sin acciones de aprobar o rechazar"></div><figcaption>Pantalla real · Cargas en la web: consulta y subida, sin acciones de aprobar o rechazar</figcaption></figure></div>
+    <div class="paccept"><b>Criterio de aceptación</b><span>Un supervisor aprueba o rechaza una carga desde el navegador y la app muestra el mismo estado, con el motivo en la auditoría.</span></div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+
+<section class="slide" id="auditoria" aria-labelledby="t-auditoria">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Punto 06 · Auditoría legible por carga</span><b>08 / 10</b></div>
+  </header>
+  <div class="body">
+    <div class="meta-row"><p class="kicker">Punto 06 · Confianza y seguridad</p><span class="badge next">Siguiente · esfuerzo medio</span></div>
+    <h2 id="t-auditoria">Auditoría legible por carga.</h2>
+    <p class="lead">Que responda quién cambió qué, en qué carga y con qué motivo — en una sola pantalla.</p>
+    <div class="pthree">
+      <div class="pbox now">
+        <p class="plabel">En qué estaba</p>
+        <p>Cada cambio genera un evento por fila y por campo: aprobar una carga de 10 filas produce cientos de eventos. Hoy hay más de 10.500 eventos, equivalentes a 211 páginas de 50; el actor de otras cuentas aparece como un código y el filtro de acción solo ofrece Creó, Modificó y Eliminó.</p>
+        <p class="mini-example"><b>Hoy:</b> revisar una aprobación completa no entra en una pantalla.</p>
+      </div>
+      <div class="pbox why">
+        <p class="plabel">Por qué importa</p>
+        <p>La auditoría existe y es inalterable, pero hoy no responde la pregunta que importa: quién cambió qué y en qué carga. Sin nombre, motivo ni agrupación, la rendición de cuentas se vuelve manual.</p>
+        <p class="mini-example"><b>En la práctica:</b> 211 páginas para reconstruir una aprobación.</p>
+      </div>
+      <div class="pbox todo">
+        <p class="plabel">Cómo lo mejoraremos</p>
+        <ul class="checklist">
+          <li><b>Agrupar por carga o transacción</b>: «Carga CM-0012 aprobada por Camila Soto · 15 filas grabadas · 5 con error», con detalle desplegable.</li>
+          <li>Mostrar el <b>nombre del actor</b> en todas las cuentas, no el identificador.</li>
+          <li>Filtros útiles: <b>Aprobación, Rechazo y Aprobar ingreso</b>, además de los actuales.</li>
+          <li><b>Últimos 7 días por defecto</b> y enlace directo desde cada carga.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="paccept"><b>Criterio de aceptación</b><span>Revisar una aprobación completa —quién, cuándo, cuántas filas y con qué motivo— entra en una sola pantalla.</span></div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+
+<section class="slide ice" id="acceso" aria-labelledby="t-acceso">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Punto 07 · Recuperar el acceso</span><b>09 / 10</b></div>
+  </header>
+  <div class="body">
+    <div class="meta-row"><p class="kicker">Punto 07 · Confianza y seguridad</p><span class="badge next">Siguiente · esfuerzo bajo-medio</span></div>
+    <h2 id="t-acceso">Recuperar el acceso sin soporte.</h2>
+    <p class="lead">Clave inicial aleatoria —no el dominio del correo— y «Olvidé mi contraseña» por correo.</p>
+    <div class="psplit"><div class="pstack">
+      <div class="pbox now">
+        <p class="plabel">En qué estaba</p>
+        <p>Hoy la contraseña inicial de una cuenta nueva es el dominio del correo (por ejemplo, <code>nuam.cl</code>), y la web obliga a cambiarla recién en el primer ingreso. Hasta entonces, quien conozca el correo puede entrar con esa clave y enrolar su propio autenticador. Y si alguien olvida su contraseña, no hay forma de recuperarla desde la web: depende de soporte.</p>
+        <p class="mini-example"><b>Hoy:</b> la clave inicial se sabe mirando el correo.</p>
+      </div>
+      <div class="pbox why">
+        <p class="plabel">Por qué importa</p>
+        <p>Una clave predecible deja la puerta abierta antes del primer ingreso: no hace falta adivinar nada. Y no poder recuperarla deja cuentas bloqueadas esperando a que alguien de soporte intervenga.</p>
+        <p class="mini-example"><b>Lo que gana:</b> cada persona administra su acceso.</p>
+      </div>
+      <div class="pbox todo">
+        <p class="plabel">Cómo lo mejoraremos</p>
+        <ul class="checklist">
+          <li><b>Clave inicial aleatoria</b> generada al crear la cuenta y mostrada una sola vez al admin, en vez del dominio del correo.</li>
+          <li><b>«Olvidé mi contraseña»</b> con enlace por correo de un solo uso y vencimiento.</li>
+          <li>Se mantiene el <b>cambio obligatorio</b> en el primer ingreso y el mínimo de <b>12 caracteres</b>.</li>
+          <li>El segundo factor (TOTP) sigue siendo obligatorio después de recuperar.</li>
+        </ul>
+      </div>
+    </div><figure class="shotcol"><div class="shotwrap"><img src="capturas/00-login.png" alt="Ingreso real: correo y contraseña, sin enlace de recuperación de contraseña"></div><figcaption>Pantalla real · Ingreso: correo y contraseña, sin enlace «Olvidé mi contraseña»</figcaption></figure></div>
+    <div class="paccept"><b>Criterio de aceptación</b><span>Nadie puede entrar con el dominio del correo; una cuenta puede recuperar su acceso sola y el segundo factor sigue siendo obligatorio.</span></div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+
+<section class="slide dark" id="cierre" aria-labelledby="t-cierre">
+  <header class="top">
+    <span class="wordmark"><svg class="iso" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="currentColor"/><path d="M8 8.5h6a2 2 0 0 1 0 4H9.5H14a2 2 0 0 1 0 4H8" fill="none" stroke="#fffdf8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>3Buapp</span>
+    <div class="frame-index"><span>Cierre · Cómo avanzamos</span><b>10 / 10</b></div>
+  </header>
+  <div class="body">
+    <p class="kicker">Cierre · Cómo avanzamos</p>
+    <h2 id="t-cierre">Primero tres; después, el resto.</h2>
+    <p class="lead">Cada mejora es acotada, tiene criterio de aceptación y no cambia el circuito de carga y aprobación.</p>
+    <div class="tiers">
+      <article class="tier done">
+        <header><span class="nivel">Ya está</span><span class="when">Implementado</span></header>
+        <h3>Reportes para corredoras</h3>
+        <ul>
+          <li><b>01 ·</b> Resumen con tasa de error y tabla «Por corredora».</li>
+          <li>Registro de cargas con folio, estado y motivo de rechazo.</li>
+          <li>Errores por fila, enlace desde Cargas y CSV completos.</li>
+        </ul>
+        <span class="effort">Verificado con las 11 cuentas</span>
+      </article>
+      <article class="tier go">
+        <header><span class="nivel">Ahora</span><span class="when">Empezar por aquí</span></header>
+        <h3>Esfuerzo bajo, efecto inmediato</h3>
+        <ul>
+          <li><b>02 · Filtros en Reportes:</b> completar lo que ya funciona en pantalla y CSV.</li>
+          <li><b>03 · Panel que dice qué hacer:</b> tareas y avisos por rol.</li>
+        </ul>
+        <span class="effort">Se valida cada criterio de aceptación</span>
+      </article>
+      <article class="tier next">
+        <header><span class="nivel">Después</span><span class="when">Completar la operación</span></header>
+        <h3>El resto, por módulo</h3>
+        <ul>
+          <li><b>04</b> Calificaciones recuperables (papelera con motivo).</li>
+          <li><b>05</b> Aprobar cargas desde la web.</li>
+          <li><b>06</b> Auditoría legible por carga.</li>
+          <li><b>07</b> Clave inicial aleatoria y recuperación de acceso por correo.</li>
+        </ul>
+        <span class="effort">Cambios acotados por módulo</span>
+      </article>
+    </div>
+    <div class="closing">
+      <div class="thanks">Gracias.<br><span>¿Preguntas?</span></div>
+    </div>
+  </div>
+  <footer class="foot"><span>INACAP · Proyecto Integrado · Diciembre 2026</span><span>3BUAPP · MEJORAS AL PROGRAMA</span></footer>
+</section>
+
+</main>
+</div>
+<div id="hud" role="toolbar" aria-label="Controles de la presentación">
+  <button id="prev" type="button" aria-label="Lámina anterior">‹</button>
+  <span id="counter">01 / 10</span>
+  <button id="next" type="button" aria-label="Lámina siguiente">›</button>
+  <span class="sep" aria-hidden="true"></span>
+  <a href="guion.html" target="_blank" rel="noopener">Guion</a>
+  <button id="fs" type="button">Pantalla completa</button>
+  <button id="toPdf" type="button">PDF</button>
+</div>
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var counter=document.getElementById('counter');
+  var progress=document.getElementById('progress');
+  var idx=-1;
+  function pad(n){return String(n).padStart(2,'0')}
+  function show(i,push){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    if(i===idx) return;
+    idx=i;
+    slides.forEach(function(s,j){
+      var on=j===idx;
+      s.classList.toggle('active',on);
+      s.setAttribute('aria-hidden',on?'false':'true');
+    });
+    counter.textContent=pad(idx+1)+' / '+pad(slides.length);
+    progress.style.width=((idx+1)/slides.length*100)+'%';
+    if(push!==false) history.replaceState(null,'','#/'+slides[idx].id);
+    var h=slides[idx].querySelector('h1,h2');
+    document.title=(h?h.textContent.trim().replace(/\s+/g,' '):'Mejoras al programa')+' · 3Buapp';
+  }
+  function fromHash(){
+    var id=decodeURIComponent(location.hash.replace(/^#\/?/,''));
+    var i=slides.findIndex(function(s){return s.id===id});
+    show(i>=0?i:0,false);
+  }
+  function fit(){
+    var s=Math.min(window.innerWidth/1280,window.innerHeight/720);
+    stage.style.transform='scale('+s+')';
+  }
+  addEventListener('resize',fit);
+  addEventListener('hashchange',fromHash);
+  addEventListener('keydown',function(e){
+    if(e.altKey||e.ctrlKey||e.metaKey) return;
+    switch(e.key){
+      case 'ArrowRight':case 'ArrowDown':case 'PageDown':case ' ': e.preventDefault(); show(idx+1); break;
+      case 'ArrowLeft':case 'ArrowUp':case 'PageUp': e.preventDefault(); show(idx-1); break;
+      case 'Home': e.preventDefault(); show(0); break;
+      case 'End': e.preventDefault(); show(slides.length-1); break;
+      case 'f':case 'F':
+        if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+        break;
+    }
+  });
+  document.getElementById('prev').addEventListener('click',function(){show(idx-1)});
+  document.getElementById('next').addEventListener('click',function(){show(idx+1)});
+  document.getElementById('fs').addEventListener('click',function(){
+    if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+  });
+  document.getElementById('toPdf').addEventListener('click',function(){window.print()});
+  var tx=null;
+  addEventListener('touchstart',function(e){tx=e.changedTouches[0].clientX},{passive:true});
+  addEventListener('touchend',function(e){
+    if(tx===null) return;
+    var dx=e.changedTouches[0].clientX-tx;
+    if(Math.abs(dx)>50) show(idx+(dx<0?1:-1));
+    tx=null;
+  },{passive:true});
+  if(new URLSearchParams(location.search).has('capture')) document.body.classList.add('capture');
+  fit();
+  fromHash();
+})();
+</script>
+</body>
+</html>

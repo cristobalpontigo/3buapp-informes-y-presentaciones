@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guion de presentación · 3Buapp · Mejoras al programa</title>
+<style>
+:root{--ink:#16383c;--petrol:#0b3f46;--paper:#f5f2eb;--muted:#587074;--line:#c4d1cf;--warm:#bb5035;--coral:#ef8b70;--ice:#dcebed;--soft:#fbe6de}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:18px/1.65 'IBM Plex Sans','Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.page{max-width:1000px;margin:auto;padding:44px 30px 80px}
+a{color:inherit;text-underline-offset:4px}
+.intro h1{font-size:46px;line-height:1.1;font-weight:600;letter-spacing:-1.3px;margin:8px 0 20px}
+.intro p{max-width:840px;color:#40595c}
+.eyebrow{font:600 12px 'IBM Plex Mono',Consolas,monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--warm);margin:0}
+.note{font-size:14px!important;color:var(--muted)!important}
+.toolbar{position:sticky;top:0;z-index:5;background:#f5f2ebf7;backdrop-filter:blur(10px);padding:16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+select,button{font:inherit;font-size:15px;padding:10px 13px;border:1px solid #9dafae;border-radius:6px;background:#fffdf8;color:var(--ink);cursor:pointer}
+button.primary{background:var(--petrol);color:#fffdf8;border-color:var(--petrol)}
+label{font-size:14px}
+#clock{font-variant-numeric:tabular-nums;font-size:24px;font-weight:600;margin-left:auto;font-family:'IBM Plex Mono',Consolas,monospace}
+#clock.over{color:#ad402d}
+.timer-label{font-size:12px;color:var(--muted)}
+.speaker{padding-top:46px}
+.speaker header{margin-bottom:26px}
+.speaker h2{font-size:32px;line-height:1.2;margin:8px 0;letter-spacing:-.4px}
+.goal{font-size:16px;color:var(--muted);margin:5px 0}
+article{border-top:1px solid var(--line);padding:22px 0}
+.slide-title{display:flex;gap:15px;align-items:baseline}
+.slide-title span{font:600 14px 'IBM Plex Mono',Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--warm);flex:none}
+.slide-title h3{font-size:22px;font-weight:600;line-height:1.3;margin:0;flex:1;letter-spacing:-.2px}
+.slide-title a{font-size:12px;white-space:nowrap}
+.action{font-style:italic;font-size:15px;color:var(--muted);margin:14px 0 10px}
+.speech{font-size:20px;line-height:1.65;margin:0}
+.speech p{margin:0 0 12px}
+.handoff{font-size:18px;margin:15px 0 25px;padding:12px 16px;border-radius:10px;background:var(--ice)}
+.handoff strong{font:600 12px 'IBM Plex Mono',Consolas,monospace;color:var(--petrol);text-transform:uppercase;letter-spacing:.12em;margin-right:6px}
+.support{border-top:2px solid var(--ink);margin-top:38px;padding-top:20px}
+.support h2{font-size:28px;letter-spacing:-.4px}
+.support>p{color:var(--muted);font-size:16px}
+details{padding:17px 0;border-top:1px solid var(--line)}
+summary{font-size:18px;font-weight:600;cursor:pointer}
+details p{font-size:17px;margin-bottom:0}
+[hidden]{display:none!important}
+.links{font-size:14px;display:flex;gap:20px;flex-wrap:wrap}
+code{font-family:'IBM Plex Mono',Consolas,monospace;font-size:.88em;background:rgba(11,63,70,.09);border-radius:5px;padding:1px 6px}
+@media(max-width:650px){.page{padding:25px 20px}.intro h1{font-size:35px}.speaker h2{font-size:27px}.speech{font-size:19px}.slide-title{flex-wrap:wrap;gap:10px}.slide-title a{margin-left:29px}.slide-title h3{font-size:21px;flex-basis:80%}.toolbar{gap:8px}#clock{margin-left:0}.timer-label{display:none}}
+@media print{body{background:white;color:black;font-size:11pt}.page{padding:0;max-width:none}.toolbar,.links,.slide-title a,.intro .note{display:none}.intro h1{font-size:23pt}.speaker{break-before:page;padding:0}.speaker h2{font-size:20pt}.speaker h3{font-size:13pt}.speech{font-size:11.5pt;line-height:1.4}.action{font-size:10pt}.speaker article{padding:12px 0;break-inside:avoid}.support{break-before:page}.support details{display:block}.support details p{display:block;font-size:11pt}.speaker[hidden]{display:none!important}.handoff{background:none;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="intro">
+    <p class="eyebrow">3Buapp · Mejoras al programa</p>
+    <h1>Guion para presentar<br>las siete mejoras</h1>
+    <p>Guion para las 10 láminas de mejoras al programa: siete puntos concretos de operación y confianza, con qué cambia, por qué importa y cómo lo implementamos. El punto 01 (Reportes para corredoras) ya está implementado; del 02 al 07 son propuestas. Diego abre (láminas 01–03) y Ale continúa y cierra (láminas 04–10), más preguntas.</p>
+    <p class="note">Las indicaciones en cursiva son acciones; no se leen al público. El cronómetro sirve para ensayar: referencia 09:30 en conjunto y marca en rojo al pasarse. El tiempo real debe comprobarse ensayando en voz alta.</p>
+    <nav class="links"><a href="index.html#/portada">Abrir presentación</a><a href="GUION.md" download>Descargar Markdown</a></nav>
+  </header>
+
+  <div class="toolbar">
+    <label for="speaker-filter">Bloque</label>
+    <select id="speaker-filter">
+      <option value="all">Todos los expositores</option>
+      <option value="Diego">Diego · 01–03</option>
+      <option value="Ale">Ale · 04–10</option>
+    </select>
+    <button class="primary" id="timer-toggle" type="button">Iniciar ensayo</button>
+    <button id="timer-reset" type="button">Reiniciar</button>
+    <span id="clock" role="timer" aria-label="Tiempo transcurrido">00:00</span>
+    <span class="timer-label">Referencia: 09:30 en conjunto</span>
+  </div>
+
+  <section class="speaker" data-speaker="Diego" id="diego">
+    <header>
+      <p class="eyebrow">Láminas 01–03 · ~3:00</p>
+      <h2>Diego</h2>
+      <p class="goal">Apertura, mapa de las siete mejoras y Reportes para corredoras (ya mejorado y verificado). Entrega el pase a Ale al terminar la lámina 03.</p>
+    </header>
+
+    <article>
+      <div class="slide-title"><span>01</span><h3>Portada · Siete mejoras para 3Buapp</h3><a href="index.html#/portada">ir a la lámina</a></div>
+      <p class="action">Saludar, presentarse y decir qué se va a ver. (~0:20)</p>
+      <p class="speech">"Buenas tardes. Somos Diego y Ale, y hoy presentamos siete mejoras puntuales para 3Buapp. Cada una dice qué cambia, por qué importa y cómo la vamos a implementar. Una de ellas ya está hecha y verificada."</p>
+    </article>
+
+    <article>
+      <div class="slide-title"><span>02</span><h3>Mapa · Siete mejoras, un bloque</h3><a href="index.html#/mapa">ir a la lámina</a></div>
+      <p class="action">Recorrer el mapa con la mano: columna de operación diaria y columna de confianza y seguridad; señalar la tarjeta 01 «Ya está». (~0:50)</p>
+      <p class="speech">"Este es el mapa de las siete mejoras. Cinco sirven a la operación diaria: reportes, filtros, panel, calificaciones recuperables y aprobar desde la web. Dos sirven a la confianza y la seguridad: la auditoría legible y recuperar el acceso sin soporte.</p>
+      <p>La primera, Reportes para corredoras, ya está implementada y verificada con las once cuentas del sistema. El resto son propuestas acotadas, cada una con su criterio de aceptación. Empezamos por las dos que exigen menos esfuerzo y tienen efecto más inmediato: los filtros y el panel."</p>
+    </article>
+
+    <article>
+      <div class="slide-title"><span>03</span><h3>Reportes para corredoras · lo que ya mejoramos</h3><a href="index.html#/reportes-hecho">ir a la lámina</a></div>
+      <p class="action">Contar el antes y el después; señalar las tres tarjetas y la franja «Verificado» con las cifras de las cuentas. (~1:20)</p>
+      <p class="speech">"La primera mejora ya es realidad. Reportes antes mostraba solo cinco cifras generales y dos descargas: no decía de qué corredora era cada carga, qué fila había fallado ni por qué se rechazó. Para revisar un archivo con error había que descargar el CSV y cruzar a mano.</p>
+      <p>Ahora cada corredora ve su resumen con tasa de error, la tabla «Por corredora», el registro de cargas con estado y motivo de rechazo, y los errores por fila agrupados por carga, con enlace directo desde Cargas. Los CSV también quedaron ampliados: cargas, errores y calificaciones con columna de corredora.</p>
+      <p>Lo verificamos con las once cuentas: cada corredora ve solo lo suyo —por ejemplo, Andes con 5 cargas y 13 errores— y el supervisor y el administrador ven las tres corredoras con sus totales. Lo que no se ve, no se corrige; ahora se ve."</p>
+      <p class="handoff"><strong>Pase</strong> "Para continuar con la segunda mejora, los filtros, le paso la palabra a Ale."</p>
+    </article>
+  </section>
+
+  <section class="speaker" data-speaker="Ale" id="ale">
+    <header>
+      <p class="eyebrow">Láminas 04–10 · ~6:30</p>
+      <h2>Ale</h2>
+      <p class="goal">Filtros, Panel, calificaciones recuperables, aprobar desde la web, auditoría, recuperar el acceso y cierre. Al terminar, abrir preguntas.</p>
+    </header>
+
+    <article>
+      <div class="slide-title"><span>04</span><h3>Filtros mínimos en Reportes</h3><a href="index.html#/filtros">ir a la lámina</a></div>
+      <p class="action">Retomar el hilo del pase: "gracias, Diego". Explicar el problema de volumen y leer la propuesta y el criterio. (~1:00)</p>
+      <p class="speech">"El registro de cargas y errores ya muestra todo lo que cada rol puede ver, pero sin filtros: en la vista global entran las tres corredoras y todas las cargas, y con más volumen la tabla, los totales y los errores dejan de ser legibles.</p>
+      <p>Proponemos filtros mínimos: corredora —solo para supervisor y administrador—, estado y rango de fechas. El mismo filtro alimenta la pantalla, el resumen y los tres CSV; viaja en la URL para compartir o refrescar; y RLS sigue mandando: la corredora nunca puede pedir otra corredora.</p>
+      <p>Criterio: elegir una corredora y un estado deja en pantalla y en CSV exactamente esas filas, y los totales del resumen coinciden con lo listado."</p>
+    </article>
+
+    <article>
+      <div class="slide-title"><span>05</span><h3>Panel que dice qué hacer</h3><a href="index.html#/panel">ir a la lámina</a></div>
+      <p class="action">Señalar que hoy hay contador pero no cuáles son ni por qué; leer las acciones por rol y el criterio. (~1:00)</p>
+      <p class="speech">"El Panel muestra el flujo completo, un contador de pendientes y las últimas cargas, pero no cuáles están pendientes ni por qué se rechazó una carga: para eso hay que entrar a Cargas o a Reportes.</p>
+      <p>Proponemos que el Panel muestre tareas y avisos: para el supervisor, una tarjeta de «Pendientes por aprobar» con enlace directo a cada carga; para el administrador, las solicitudes de ingreso pendientes; y para la corredora, avisos de cargas aprobadas o rechazadas con su motivo. Cada ítem enlaza a la carga o al error exacto en Reportes, y si no hay nada pendiente la tarjeta no se muestra.</p>
+      <p>Criterio: cada rol ve en el Panel su siguiente acción con un solo clic, y un rechazo se entiende sin abrir otra pantalla."</p>
+    </article>
+
+    <article>
+      <div class="slide-title"><span>06</span><h3>Calificaciones que se pueden recuperar</h3><a href="index.html#/papelera">ir a la lámina</a></div>
+      <p class="action">Enfatizar el riesgo del borrado físico y la solución con papelera y Restaurar. (~0:55)</p>
+      <p class="speech">"Hoy, eliminar una calificación borra el registro físicamente: la auditoría guarda el antes y el después, pero recuperarla exige intervenir la base a mano. Un dato tributario no debería perderse por un clic equivocado.</p>
+      <p>Proponemos eliminación lógica con motivo —quién, cuándo y por qué—, una papelera para supervisor y administrador con filtros, y un botón «Restaurar» que devuelve la calificación a la grilla vigente. Eliminar y restaurar también quedan registrados en la auditoría.</p>
+      <p>Criterio: eliminar y restaurar devuelve la calificación idéntica a la vista, y ambos movimientos aparecen en la auditoría con su motivo."</p>
+    </article>
+
+    <article>
+      <div class="slide-title"><span>07</span><h3>Aprobar cargas desde la web</h3><a href="index.html#/aprobar-web">ir a la lámina</a></div>
+      <p class="action">Recordar que la web ya consulta, sube y reporta; falta aprobar. Leer las acciones y el criterio. (~0:50)</p>
+      <p class="speech">"La web ya permite consultar, subir cargas y ver Reportes, pero aprobar o rechazar solo se hace en la app de escritorio: si el supervisor no la tiene instalada, el circuito se frena.</p>
+      <p>Proponemos una bandeja de «Pendientes por aprobar» en la web, con las filas válidas y los errores de cada carga, y las acciones de aprobar o rechazar con motivo desde el navegador, conservando las reglas de la base: cuatro ojos, RLS, doble factor y auditoría. La app de escritorio sigue funcionando igual y ve el mismo resultado.</p>
+      <p>Criterio: un supervisor aprueba o rechaza una carga desde el navegador y la app muestra el mismo estado, con el motivo en la auditoría."</p>
+    </article>
+
+    <article>
+      <div class="slide-title"><span>08</span><h3>Auditoría legible por carga</h3><a href="index.html#/auditoria">ir a la lámina</a></div>
+      <p class="action">Apoyarse en las cifras (más de 10.500 eventos, 211 páginas) y en el ejemplo del evento agrupado; cerrar con el criterio. (~1:00)</p>
+      <p class="speech">"La auditoría existe y es inalterable, pero hoy no responde quién cambió qué. Cada cambio genera un evento por fila y por campo: aprobar una carga de diez filas produce cientos de eventos; hoy hay más de diez mil quinientos eventos, equivalentes a doscientas once páginas de cincuenta. El actor de otras cuentas aparece como un código, y el filtro de acción solo ofrece Creó, Modificó y Eliminó.</p>
+      <p>Proponemos agrupar por carga o transacción —«Carga CM-0012 aprobada por Camila Soto · 15 filas grabadas · 5 con error»— con detalle desplegable; mostrar el nombre del actor en todas las cuentas; agregar filtros útiles como Aprobación, Rechazo y Aprobar ingreso; y usar los últimos siete días por defecto, con enlace directo desde cada carga.</p>
+      <p>Criterio: revisar una aprobación completa —quién, cuándo, cuántas filas y con qué motivo— entra en una sola pantalla."</p>
+    </article>
+
+    <article>
+      <div class="slide-title"><span>09</span><h3>Recuperar el acceso sin soporte</h3><a href="index.html#/acceso">ir a la lámina</a></div>
+      <p class="action">Contar el problema de la clave inicial y la falta de recuperación por correo; leer la propuesta y el criterio. (~0:50)</p>
+      <p class="speech">"Hoy la contraseña inicial de una cuenta nueva es el dominio del correo, por ejemplo nuam.cl. La web ya obliga a cambiarla en el primer ingreso, pero hasta entonces cualquiera que conozca el correo puede entrar con esa clave y enrolar su propio autenticador. Y si alguien olvida su contraseña no hay forma de recuperarla desde la web: hay que pedirle a soporte.</p>
+      <p>Proponemos generar una clave inicial aleatoria, mostrada una sola vez al administrador que crea la cuenta, y agregar «Olvidé mi contraseña» con un enlace por correo de un solo uso y vencimiento. Se mantienen el cambio obligatorio en el primer ingreso, el mínimo de doce caracteres y el segundo factor.</p>
+      <p>Criterio: nadie puede entrar con el dominio del correo, y una cuenta puede recuperar su acceso sola con el segundo factor obligatorio."</p>
+    </article>
+
+    <article>
+      <div class="slide-title"><span>10</span><h3>Cierre · Primero tres; después, el resto</h3><a href="index.html#/cierre">ir a la lámina</a></div>
+      <p class="action">Repasar el orden de avance y agradecer; abrir preguntas. (~0:45)</p>
+      <p class="speech">"Para cerrar: las siete mejoras son acotadas, cada una tiene su criterio de aceptación y ninguna cambia el circuito de carga y aprobación. Empezamos por filtros y panel —esfuerzo bajo y efecto inmediato— y después continuamos módulo por módulo: papelera, aprobación web, auditoría y acceso.</p>
+      <p>Gracias. Quedamos atentos a sus preguntas."</p>
+    </article>
+  </section>
+
+  <section class="support" id="soporte">
+    <h2>Preguntas probables</h2>
+    <p>Respuestas breves para el bloque de preguntas. Quien pregunte, responde; si la pregunta es de otro bloque, se puede complementar.</p>
+
+    <details><summary>¿Por qué empezar por 02, 03 y 07?</summary><p>Porque combinan esfuerzo bajo con efecto inmediato: los filtros completan lo que Reportes ya hace, el panel muestra qué hacer sin buscar, y la clave inicial aleatoria más el correo de recuperación cierran el hueco más sensible sin tocar el circuito de cargas.</p></details>
+
+    <details><summary>¿Por qué la auditoría de una aprobación ocupa tantas páginas?</summary><p>Porque se registra un evento por cada fila y cada campo que cambia. Agrupar por carga y mostrar el nombre del actor reduce la revisión a una sola pantalla.</p></details>
+
+    <details><summary>¿La web ya no obliga a cambiar la clave inicial?</summary><p>Sí: la obliga a cambiar en el primer ingreso, después del segundo paso. El problema es la ventana previa: hasta ese momento la clave es el dominio del correo y quien conozca el correo puede entrar y enrolar su autenticador. Por eso proponemos una clave inicial aleatoria.</p></details>
+
+    <details><summary>¿Qué pasa si alguien pierde el acceso?</summary><p>Con «Olvidé mi contraseña», la misma persona recibe un enlace de un solo uso y define una contraseña nueva; el segundo factor sigue siendo obligatorio.</p></details>
+
+    <details><summary>¿Una corredora puede ver datos de otra corredora?</summary><p>No. RLS en la base filtra por corredora en las dos apps; los filtros propuestos operan siempre dentro de lo que cada rol ya puede ver.</p></details>
+
+    <details><summary>¿La web y la app de escritorio comparten las mismas reglas?</summary><p>Sí. Las reglas de negocio viven en la base (funciones SQL y RLS) y el TypeScript compartido se copia del repo web y se verifica con <code>verificar:compartido</code>.</p></details>
+
+    <details><summary>¿Cómo sabremos que una mejora quedó bien?</summary><p>Cada lámina tiene un criterio de aceptación verificable: que lo que se ve en pantalla coincida con lo que sale en el CSV, que un rechazo se vea en el Panel, que eliminar y restaurar devuelva la calificación idéntica.</p></details>
+  </section>
+</main>
+
+<script>
+(function(){
+  var sel=document.getElementById('speaker-filter');
+  var speakers=Array.prototype.slice.call(document.querySelectorAll('.speaker'));
+  sel.addEventListener('change',function(){
+    var v=sel.value;
+    speakers.forEach(function(s){ s.hidden = (v!=='all' && s.getAttribute('data-speaker')!==v); });
+  });
+
+  var LIMIT=570; // 09:30 de referencia
+  var t0=null, acc=0, iv=null;
+  var clock=document.getElementById('clock');
+  var btn=document.getElementById('timer-toggle');
+  var rst=document.getElementById('timer-reset');
+  function fmt(s){ var m=Math.floor(s/60), r=s%60; return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
+  function current(){ return acc + (t0 ? Math.floor((Date.now()-t0)/1000) : 0); }
+  function tick(){ var s=current(); clock.textContent=fmt(s); clock.classList.toggle('over', s>LIMIT); }
+  btn.addEventListener('click',function(){
+    if(iv){ clearInterval(iv); iv=null; acc=current(); t0=null; btn.textContent='Continuar ensayo'; }
+    else { t0=Date.now(); iv=setInterval(tick,250); btn.textContent='Pausar'; }
+    tick();
+  });
+  rst.addEventListener('click',function(){
+    clearInterval(iv); iv=null; t0=null; acc=0;
+    btn.textContent='Iniciar ensayo'; clock.classList.remove('over'); clock.textContent='00:00';
+  });
+})();
+</script>
+</body>
+</html>
